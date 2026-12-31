@@ -1,0 +1,37 @@
+name: Build Mancing
+on:
+  push:
+    branches: [panel17]
+    paths: [mancing/**, .github/workflows/mancing.yml]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.3.1'
+      - name: Pasang SDK Android 17
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.0" "build-tools;36.0.0"
+      - name: Build
+        run: gradle -p mancing :app:assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Mancing-APK
+          path: mancing/app/build/outputs/apk/debug/app-debug.apk
+      - name: Simpan APK ke branch
+        run: |
+          cp mancing/app/build/outputs/apk/debug/app-debug.apk Mancing.apk
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f Mancing.apk
+          git commit -m "APK Mancing"
+          git pull --rebase origin panel17
+          git push
