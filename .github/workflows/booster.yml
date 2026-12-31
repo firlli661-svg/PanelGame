@@ -33,4 +33,5 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -f GameBooster.apk
           git commit -m "APK GameBooster"
+          git pull --rebase origin panel17
           git push
